@@ -94,6 +94,37 @@
     }
   });
 
+  // Carrousels au doigt (avis, services) : un geste suit un seul sens.
+  // De côté : les cartes défilent. Vers le haut ou le bas : la page défile, les cartes ne bougent pas.
+  document.querySelectorAll(".revs, .svc").forEach((el) => {
+    let x0, y0, s0, mode = null;
+    const cards = () => el.children;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch" || el.scrollWidth <= el.clientWidth) return;
+      x0 = e.clientX; y0 = e.clientY; s0 = el.scrollLeft; mode = "?";
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!mode) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (mode === "?" && Math.hypot(dx, dy) > 8) {
+        mode = Math.abs(dx) > Math.abs(dy) ? "x" : null;
+        if (mode) { el.setPointerCapture(e.pointerId); el.style.scrollSnapType = "none"; }
+      }
+      if (mode === "x") el.scrollLeft = s0 - dx;
+    });
+    const end = (e) => {
+      if (mode !== "x") { mode = null; return; }
+      mode = null;
+      const c = cards(), step = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : el.clientWidth;
+      const dx = e.clientX - x0, i0 = Math.round(s0 / step);
+      const i = Math.max(0, Math.min(c.length - 1, i0 + (dx < -40 ? 1 : dx > 40 ? -1 : 0)));
+      el.scrollTo({ left: Math.min(i * step, el.scrollWidth - el.clientWidth), behavior: reduce ? "auto" : "smooth" });
+      setTimeout(() => (el.style.scrollSnapType = ""), 450);
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", () => { mode = null; el.style.scrollSnapType = ""; });
+  });
+
   // Apparition au défilement, avec filet de sécurité pour que rien ne reste invisible
   const els = [...document.querySelectorAll(".rv")];
   if ("IntersectionObserver" in window) {

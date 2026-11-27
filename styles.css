@@ -476,3 +476,6 @@ a,button,summary{touch-action:manipulation}
 .t-elagage .why p,.t-elagage .why q{grid-column:1/-1}
 .t-elagage .why p{margin-top:14px}
 .t-elagage .why q{align-self:end}
+
+/* Carrousels au doigt : le sens vertical reste à la page, le geste de côté est géré par le script */
+@media (max-width:700px){.revs,.svc{overflow-y:hidden;touch-action:pan-y;overscroll-behavior-x:contain}}
