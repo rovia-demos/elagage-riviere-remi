@@ -477,5 +477,10 @@ a,button,summary{touch-action:manipulation}
 .t-elagage .why p{margin-top:14px}
 .t-elagage .why q{align-self:end}
 
-/* Carrousels au doigt : le sens vertical reste à la page, le geste de côté est géré par le script */
-@media (max-width:700px){.revs,.svc{overflow-y:hidden;touch-action:pan-y;overscroll-behavior-x:contain}}
+/* Carrousels au doigt (avis, services) : défilement natif, seulement de côté.
+   Les cartes hors écran à droite restaient décalées de 28px vers le bas (animation d'apparition),
+   ce qui rendait la bande déplaçable aussi en hauteur : on les affiche directement. */
+@media (max-width:700px){
+  .revs,.svc{overflow-y:hidden;overscroll-behavior-x:contain}
+  .js .revs .rv,.js .svc .rv{opacity:1;transform:none;transition:none}
+}
